@@ -63,7 +63,7 @@
    ```
 4. Создайте репозиторий на GitHub и привяжите origin:
    ```bash
-   git remote add origin https://github.com/YOUR_USERNAME/blind-maze-2v2.git
+   git remote add origin https://github.com/nonme21/blind-maze-2v2.git
    git branch -M main
    git push -u origin main
    ```
