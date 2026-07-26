@@ -1,0 +1,24 @@
+{
+  "name": "blind-maze-2v2",
+  "version": "1.0.0",
+  "description": "Asymmetric Horror 2v2 Multiplayer Game - Blind Maze",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [
+    "multiplayer",
+    "asymmetric",
+    "socket.io",
+    "canvas",
+    "game",
+    "node"
+  ],
+  "author": "Antigravity",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.21.2",
+    "socket.io": "^4.8.1"
+  }
+}

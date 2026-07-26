@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BLIND MAZE // Asymmetric Horror 2v2</title>
+  <meta name="description" content="Браузерный ассиметричный хоррор-мультиплеер 2v2 Blind Maze. Слепые Бегуны против Хаккеров-Надзирателей.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- BACKGROUND BLUEPRINT GRAPHICS -->
+  <div class="bg-grid-overlay"></div>
+  <div class="bg-vignette"></div>
+
+  <div id="app">
+
+    <!-- 1. LOGIN SCREEN -->
+    <section id="login-screen" class="screen active">
+      <div class="glass-card login-card">
+        <div class="card-header">
+          <span class="pulse-indicator"></span>
+          <h2>[ SYSTEM LOGIN // BLIND MAZE ]</h2>
+        </div>
+        <div class="card-body">
+          <div class="input-group">
+            <label for="player-name-input">ИДЕНТИФИКАТОР ОБЪЕКТА</label>
+            <input type="text" id="player-name-input" placeholder="Введитe никнейм..." maxlength="16" autocomplete="off">
+          </div>
+          <button id="btn-login" class="cyber-btn primary">
+            <span class="btn-text">ИНИЦИАЛИЗАЦИЯ</span>
+            <span class="btn-glitch"></span>
+          </button>
+        </div>
+        <div class="card-footer">
+          <span>СЕКРЕТНАЯ ЛАБОРАТОРИЯ v2.0 // AUTHORITATIVE SERVER</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. MAIN MENU SCREEN -->
+    <section id="menu-screen" class="screen">
+      <div class="glass-card menu-card">
+        <div class="card-header">
+          <h2>[ ТЕРМИНАЛ УПРАВЛЕНИЯ ]</h2>
+        </div>
+        <div class="card-body">
+          <div class="subject-info">
+            <span class="label">СТАТУС:</span>
+            <span class="val green">АВТОРИЗОВАН</span>
+            <span class="label">ОБЪЕКТ:</span>
+            <span id="user-display-name" class="val cyan">UNKNOWN</span>
+          </div>
+
+          <div class="menu-actions">
+            <button id="btn-create-room" class="cyber-btn neon-box">
+              <span class="btn-icon">⚡</span>
+              <span class="btn-text">СОЗДАТЬ ПРОТОКОЛ</span>
+            </button>
+            
+            <button id="btn-open-join" class="cyber-btn neon-box alt">
+              <span class="btn-icon">🔓</span>
+              <span class="btn-text">ВЗЛОМ (ВХОД ПО КОДУ)</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- JOIN MODAL -->
+      <div id="join-modal" class="modal-overlay hidden">
+        <div class="glass-card modal-card">
+          <div class="card-header">
+            <h3>ВВОД КОДА ПРОТОКОЛА</h3>
+            <button id="btn-close-modal" class="close-btn">&times;</button>
+          </div>
+          <div class="card-body">
+            <div class="input-group">
+              <label for="room-code-input">4-ЗНАЧНЫЙ КОД</label>
+              <input type="text" id="room-code-input" placeholder="0000" maxlength="4" autocomplete="off">
+            </div>
+            <div class="modal-actions">
+              <button id="btn-join-room" class="cyber-btn primary">ПОДКЛЮЧИТЬСЯ</button>
+            </div>
+            <div id="join-error-msg" class="error-msg"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. LOBBY SCREEN -->
+    <section id="lobby-screen" class="screen">
+      <div class="glass-card lobby-card">
+        <div class="card-header lobby-header">
+          <div>
+            <h2>ПРОТОКОЛ ЛОББИ: <span id="lobby-code-display" class="cyan font-bold">----</span></h2>
+            <span class="subtext">ОЖИДАНИЕ ГОТОВНОСТИ ИГРОКОВ (МАКС. 4)</span>
+          </div>
+          <button id="btn-copy-code" class="cyber-btn mini">📋 КОПИРОВАТЬ КОД</button>
+        </div>
+
+        <div class="lobby-grid">
+          <!-- RUNNERS COLUMN -->
+          <div class="team-column runners-col">
+            <div class="column-header">
+              <h3>ПОДОПЫТНЫЕ (БЕГУНЫ)</h3>
+              <span class="team-count"><span id="runners-count">0</span>/2</span>
+            </div>
+            <div id="runners-list" class="player-slot-list">
+              <!-- Rendered dynamically -->
+            </div>
+            <button id="btn-join-runners" class="cyber-btn team-switch-btn">ПЕРЕЙТИ К БЕГУНАМ</button>
+          </div>
+
+          <!-- OVERSEERS COLUMN -->
+          <div class="team-column overseers-col">
+            <div class="column-header">
+              <h3>НАДЗИРАТЕЛИ (ХАКЕРЫ)</h3>
+              <span class="team-count"><span id="overseers-count">0</span>/2</span>
+            </div>
+            <div id="overseers-list" class="player-slot-list">
+              <!-- Rendered dynamically -->
+            </div>
+            <button id="btn-join-overseers" class="cyber-btn team-switch-btn">ПЕРЕЙТИ К ХАКЕРАМ</button>
+          </div>
+        </div>
+
+        <div class="lobby-footer">
+          <button id="btn-toggle-ready" class="cyber-btn ready-btn">ГОТОВ / NOT READY</button>
+          <button id="btn-start-sim" class="cyber-btn start-btn host-only hidden">!! ЗАПУСК СИМУЛЯЦИИ !!</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. GAME SCREEN -->
+    <section id="game-screen" class="screen">
+      <div class="game-hud-bar">
+        <div class="hud-item role-badge">
+          <span class="hud-label">РОЛЬ:</span>
+          <span id="hud-role-text" class="hud-value cyan">ПОДОПЫТНЫЙ</span>
+        </div>
+
+        <div class="hud-item objective-badge">
+          <span class="hud-label">ТЕРМИНАЛЫ:</span>
+          <span id="hud-terminals-text" class="hud-value yellow">0 / 3</span>
+          <span id="hud-exit-status" class="hud-status red">ВЫХОД ЗАКРЫТ</span>
+        </div>
+
+        <div class="hud-item timer-badge">
+          <span class="hud-label">ТАЙМЕР:</span>
+          <span id="hud-timer-text" class="hud-value white font-bold">05:00</span>
+        </div>
+      </div>
+
+      <!-- CANVAS VIEWPORT -->
+      <div class="canvas-container">
+        <canvas id="game-canvas" width="800" height="800"></canvas>
+      </div>
+
+      <!-- OVERSEER ABILITIES HUD -->
+      <div id="overseer-hud" class="overseer-hud-panel hidden">
+        <div class="ability-card">
+          <span class="key-hint">D</span>
+          <span class="ability-title">БЛОКИРОВКА ДВЕРЕЙ</span>
+          <span id="cd-door" class="cd-timer">ГОТОВО</span>
+        </div>
+        <div class="ability-card">
+          <span class="key-hint">L</span>
+          <span class="ability-title">ЛАЗЕРНАЯ ЛОВУШКА</span>
+          <span id="cd-trap" class="cd-timer">ГОТОВО</span>
+        </div>
+        <div class="ability-card">
+          <span class="key-hint">R</span>
+          <span class="ability-title">РАДАРНЫЙ ИМПУЛЬС</span>
+          <button id="btn-trigger-scan" class="cyber-btn mini">СКАНИРОВАТЬ</button>
+          <span id="cd-scan" class="cd-timer">ГОТОВО</span>
+        </div>
+      </div>
+
+      <div class="game-controls-hint">
+        <span id="controls-text">Управление: WASD - Движение | Подойти к Терминалу для взлома</span>
+      </div>
+
+      <!-- GAME OVER OVERLAY -->
+      <div id="game-over-overlay" class="modal-overlay hidden">
+        <div class="glass-card game-over-card">
+          <h2 id="game-over-title">РЕЗУЛЬТАТ СИМУЛЯЦИИ</h2>
+          <p id="game-over-reason" class="reason-text">---</p>
+          <button id="btn-back-to-lobby" class="cyber-btn primary">ВЕРНУТЬСЯ В ЛОББИ</button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="client.js"></script>
+</body>
+</html>
